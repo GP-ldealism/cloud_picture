@@ -1,0 +1,47 @@
+server:
+  port: 9001
+  servlet:
+    context-path: /api # 访问路径
+spring:
+#  mvc:
+#    contentnegotiation:
+#      ignore-accept-header: true
+#  mvc:
+#    contentnegotiation:
+#      # 强制忽略客户端 Accept 头，总是返回 JSON
+#      ignore-accept-header: true
+#
+#    # 或者更简单的方式
+#    jackson:
+#      # 确保 Jackson 正常工作
+#      default-property-inclusion: non_null
+  application:
+    name: gp-picture-backend
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/gp_picture
+    username: root
+    password: 123456
+mybatis-plus:
+  # 配置
+  configuration:
+    map-underscore-to-camel-case: false
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    # 全局配置
+    db-config:
+      logic-delete-field: isDelete
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+# Knife4j配置
+knife4j:
+  enable: true
+  openapi:
+    title: 云图库接口文档
+    version: 1.0
+    group:
+      default:
+#        group-name: 默认分组
+        api-rule: package
+        api-rule-resources:
+          - cn.learn.gppicturebackend.controller
