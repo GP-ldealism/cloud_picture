@@ -1,5 +1,7 @@
 package cn.learn.gppicturebackend.common;
 
+import lombok.*;
+
 /**
  * @ClassName PageRequest
  * @Description 通用分页请求类
@@ -7,6 +9,9 @@ package cn.learn.gppicturebackend.common;
  * @Date 2026/1/1 11:49
  * @Version JDK17
  */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class PageRequest {
     /**
      * 当前页号

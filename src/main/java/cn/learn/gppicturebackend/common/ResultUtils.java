@@ -18,7 +18,7 @@ public class ResultUtils {
      * @Date 2026/1/1 11:38
      */
     public static <T> BaseResponse<T> success(T data) {
-        return new BaseResponse<>(0, data, "successful");
+        return new BaseResponse<>(0, data, "success");
     }
     /**
      * @Param errorCode 错误码
