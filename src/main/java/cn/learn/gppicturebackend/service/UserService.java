@@ -91,4 +91,13 @@ public interface UserService extends IService<User> {
      * @Date 2026/1/24 23:51
      */
     QueryWrapper<User> getQueryWrapper(UserQueryRequest userQueryRequest);
+
+    /**
+     * @Param user
+     * @Return boolean
+     * @Description 是否为管理员
+     * @Author He Guoping
+     * @Date 2026/1/25 15:57
+     */
+    boolean isAdmin(User user);
 }

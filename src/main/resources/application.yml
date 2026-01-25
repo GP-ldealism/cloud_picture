@@ -15,6 +15,11 @@ spring:
 #    jackson:
 #      # 确保 Jackson 正常工作
 #      default-property-inclusion: non_null
+
+  # 文件上传 file upload
+  servlet:
+    multipart:
+      max-file-size: 10MB
   application:
     name: gp-picture-backend
   datasource:
@@ -45,3 +50,12 @@ knife4j:
         api-rule: package
         api-rule-resources:
           - cn.learn.gppicturebackend.controller
+
+# 对象存储（腾讯云）
+#cos:
+#  client:
+#    host:
+#    secretId:
+#    secretKey:
+#    region:
+#    bucket:

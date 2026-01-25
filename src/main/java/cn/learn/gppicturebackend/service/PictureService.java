@@ -1,0 +1,59 @@
+package cn.learn.gppicturebackend.service;
+
+import cn.learn.gppicturebackend.model.dto.picture.PictureQueryRequest;
+import cn.learn.gppicturebackend.model.dto.picture.PictureUploadRequest;
+import cn.learn.gppicturebackend.model.entity.Picture;
+import cn.learn.gppicturebackend.model.entity.User;
+import cn.learn.gppicturebackend.model.vo.PictureVO;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletRequest;
+
+/**
+* @author HeGuoping
+* @description 针对表【picture(图片)】的数据库操作Service
+* @createDate 2026-01-25 14:39:08
+*/
+public interface PictureService extends IService<Picture> {
+
+    /**
+     * @Param multipartFile
+     * @Param pictureUploadRequest
+     * @Param loginUser
+     * @Return cn.learn.gppicturebackend.model.vo.PictureVO
+     * @Description 上传图片
+     * @Author He Guoping
+     * @Date 2026/1/25 15:33
+     */
+    PictureVO uploadPicture(MultipartFile multipartFile,
+                            PictureUploadRequest pictureUploadRequest,
+                            User loginUser);
+
+    /**
+     * @Param pictureQueryRequest
+     * @Return com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<cn.learn.gppicturebackend.model.entity.Picture>
+     * @Description 获取图片查询对象
+     * @Author He Guoping
+     * @Date 2026/1/25 16:03
+     */
+    QueryWrapper<Picture> getQueryWrapper(PictureQueryRequest pictureQueryRequest);
+
+    PictureVO getPictureVO(Picture picture, HttpServletRequest request);
+
+    /**
+     * @Param picturePage
+     * @Param request
+     * @Return com.baomidou.mybatisplus.extension.plugins.pagination.Page<cn.learn.gppicturebackend.model.vo.PictureVO>
+     * @Description 获取图片包装类
+     * @Author He Guoping
+     * @Date 2026/1/25 16:10
+     */
+    Page<PictureVO> getPictureVOPage(Page<Picture> picturePage, HttpServletRequest request);
+
+
+    void validPicture(Picture picture);
+
+}
