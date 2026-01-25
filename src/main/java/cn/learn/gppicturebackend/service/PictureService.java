@@ -1,6 +1,7 @@
 package cn.learn.gppicturebackend.service;
 
 import cn.learn.gppicturebackend.model.dto.picture.PictureQueryRequest;
+import cn.learn.gppicturebackend.model.dto.picture.PictureReviewRequest;
 import cn.learn.gppicturebackend.model.dto.picture.PictureUploadRequest;
 import cn.learn.gppicturebackend.model.entity.Picture;
 import cn.learn.gppicturebackend.model.entity.User;
@@ -56,4 +57,15 @@ public interface PictureService extends IService<Picture> {
 
     void validPicture(Picture picture);
 
+    /**
+     * @Param pictureReviewRequest
+     * @Param loginUser
+     * @Return void
+     * @Description 图片审核
+     * @Author He Guoping
+     * @Date 2026/1/25 21:00
+     */
+    void doPictureReview(PictureReviewRequest pictureReviewRequest, User loginUser);
+
+    void fillReviewParams(Picture picture, User loginUser);
 }

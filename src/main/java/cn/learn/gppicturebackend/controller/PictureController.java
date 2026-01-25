@@ -9,12 +9,10 @@ import cn.learn.gppicturebackend.constant.UserConstant;
 import cn.learn.gppicturebackend.exception.BusinessException;
 import cn.learn.gppicturebackend.exception.ErrorCode;
 import cn.learn.gppicturebackend.exception.ThrowUtils;
-import cn.learn.gppicturebackend.model.dto.picture.PictureEditRequest;
-import cn.learn.gppicturebackend.model.dto.picture.PictureQueryRequest;
-import cn.learn.gppicturebackend.model.dto.picture.PictureUpdateRequest;
-import cn.learn.gppicturebackend.model.dto.picture.PictureUploadRequest;
+import cn.learn.gppicturebackend.model.dto.picture.*;
 import cn.learn.gppicturebackend.model.entity.Picture;
 import cn.learn.gppicturebackend.model.entity.User;
+import cn.learn.gppicturebackend.model.enums.PictureReviewStatusEnum;
 import cn.learn.gppicturebackend.model.vo.PictureTagCategory;
 import cn.learn.gppicturebackend.model.vo.PictureVO;
 import cn.learn.gppicturebackend.service.PictureService;
@@ -57,7 +55,7 @@ public class PictureController {
      * @Date 2026/1/25 15:40
      */
     @PostMapping("/upload")
-    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
+//    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<PictureVO> uploadPicture(
             @RequestPart("file") MultipartFile multipartFile,
             PictureUploadRequest pictureUploadRequest,
@@ -103,7 +101,8 @@ public class PictureController {
      */
     @PostMapping("/update")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
-    public BaseResponse<Boolean> updatePicture(@RequestBody PictureUpdateRequest pictureUpdateRequest) {
+    public BaseResponse<Boolean> updatePicture(@RequestBody PictureUpdateRequest pictureUpdateRequest,
+                                               HttpServletRequest request) {
         if (pictureUpdateRequest == null || pictureUpdateRequest.getId() <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
         }
@@ -118,6 +117,9 @@ public class PictureController {
         long id = pictureUpdateRequest.getId();
         Picture oldPicture = pictureService.getById(id);
         ThrowUtils.throwIf(oldPicture == null, ErrorCode.NOT_FOUND_ERROR);
+        User loginUser = userService.getLoginUser(request);
+        // 填充审核参数
+        pictureService.fillReviewParams(picture, loginUser);
         // 操作数据库
         boolean result = pictureService.updateById(picture);
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
@@ -175,6 +177,10 @@ public class PictureController {
         long size = pictureQueryRequest.getPageSize();
         // 限制爬虫
         ThrowUtils.throwIf(size > 20, ErrorCode.PARAMS_ERROR);
+
+        // 普通用户只能查看审核通过的数据
+        pictureQueryRequest.setReviewStatus(PictureReviewStatusEnum.PASS.getValue());
+
         // 查询数据库
         Page<Picture> picturePage = pictureService.page(new Page<>(current, size),
                 pictureService.getQueryWrapper(pictureQueryRequest));
@@ -200,6 +206,8 @@ public class PictureController {
         // 数据校验
         pictureService.validPicture(picture);
         User loginUser = userService.getLoginUser(request);
+        // 填充审核参数
+        pictureService.fillReviewParams(picture, loginUser);
         // 判断是否存在
         long id = pictureEditRequest.getId();
         Picture oldPicture = pictureService.getById(id);
@@ -230,5 +238,22 @@ public class PictureController {
         return ResultUtils.success(pictureTagCategory);
     }
 
+    /**
+     * @Param pictureReviewRequest
+     * @Param request
+     * @Return cn.learn.gppicturebackend.common.BaseResponse<java.lang.Boolean>
+     * @Description 审核图片
+     * @Author He Guoping
+     * @Date 2026/1/25 21:03
+     */
+    @PostMapping("/review")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
+    public BaseResponse<Boolean> doPictureReview(@RequestBody PictureReviewRequest pictureReviewRequest,
+                                                 HttpServletRequest request) {
+        ThrowUtils.throwIf(pictureReviewRequest == null, ErrorCode.PARAMS_ERROR);
+        User loginUser = userService.getLoginUser(request);
+        pictureService.doPictureReview(pictureReviewRequest, loginUser);
+        return ResultUtils.success(true);
+    }
 
 }
