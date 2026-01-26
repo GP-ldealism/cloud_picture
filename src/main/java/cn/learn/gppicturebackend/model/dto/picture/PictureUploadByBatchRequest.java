@@ -24,4 +24,9 @@ public class PictureUploadByBatchRequest implements Serializable {
      * 抓取数量
      */
     private Integer count = 10;
+    /**
+     * 名称前缀
+     */
+    private String namePrefix;
+
 }

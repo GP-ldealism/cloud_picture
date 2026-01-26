@@ -2,20 +2,11 @@ server:
   port: 9001
   servlet:
     context-path: /api # 访问路径
+    # cookie 30 day
+    session:
+      cookie:
+        max-age: 259200
 spring:
-#  mvc:
-#    contentnegotiation:
-#      ignore-accept-header: true
-#  mvc:
-#    contentnegotiation:
-#      # 强制忽略客户端 Accept 头，总是返回 JSON
-#      ignore-accept-header: true
-#
-#    # 或者更简单的方式
-#    jackson:
-#      # 确保 Jackson 正常工作
-#      default-property-inclusion: non_null
-
   # 文件上传 file upload
   servlet:
     multipart:
@@ -27,6 +18,20 @@ spring:
     url: jdbc:mysql://localhost:3306/gp_picture
     username: root
     password: 123456
+  # Redis config
+  redis:
+    database: 0
+    host: 127.0.0.1
+    port: 6379
+    connect-timeout: 5000
+    password: 123456
+  # Session config
+  session:
+    store-type: redis
+    timeout: 2592000
+#  profiles:
+#    active: local
+#mybatis-plus config
 mybatis-plus:
   # 配置
   configuration:

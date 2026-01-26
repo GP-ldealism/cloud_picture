@@ -2,6 +2,7 @@ package cn.learn.gppicturebackend.service;
 
 import cn.learn.gppicturebackend.model.dto.picture.PictureQueryRequest;
 import cn.learn.gppicturebackend.model.dto.picture.PictureReviewRequest;
+import cn.learn.gppicturebackend.model.dto.picture.PictureUploadByBatchRequest;
 import cn.learn.gppicturebackend.model.dto.picture.PictureUploadRequest;
 import cn.learn.gppicturebackend.model.entity.Picture;
 import cn.learn.gppicturebackend.model.entity.User;
@@ -68,4 +69,24 @@ public interface PictureService extends IService<Picture> {
     void doPictureReview(PictureReviewRequest pictureReviewRequest, User loginUser);
 
     void fillReviewParams(Picture picture, User loginUser);
+
+    /**
+     * @Param pictureUploadByBatchRequest
+     * @Param loginUser
+     * @Return java.lang.Integer 创建成功的图片数量
+     * @Description TODO
+     * @Author He Guoping
+     * @Date 2026/1/26 16:32
+     */
+    Integer uploadPictureByBatch(PictureUploadByBatchRequest pictureUploadByBatchRequest, User loginUser);
+
+
+    /**
+     * @Param oldPicture
+     * @Return void
+     * @Description TODO 清理图片文件
+     * @Author He Guoping
+     * @Date 2026/1/26 21:44
+     */
+    void clearPictureFile(Picture oldPicture);
 }
