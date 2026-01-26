@@ -1,5 +1,8 @@
 ### Custom ###
 application-local.yml
+*.png
+*.jpeg
+*.jpg
 
 HELP.md
 target/

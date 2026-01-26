@@ -9,7 +9,6 @@ import cn.learn.gppicturebackend.exception.BusinessException;
 import cn.learn.gppicturebackend.exception.ErrorCode;
 import cn.learn.gppicturebackend.exception.ThrowUtils;
 import cn.learn.gppicturebackend.model.dto.file.UploadPictureResult;
-import com.qcloud.cos.model.PutObjectRequest;
 import com.qcloud.cos.model.PutObjectResult;
 import com.qcloud.cos.model.ciModel.persistence.ImageInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -24,12 +23,13 @@ import java.util.List;
 
 /**
  * @ClassName FileManager
- * @Description TODO
+ * @Description TODO 已废弃，改用使用upload中的模版方法
  * @Author HeGuoping He
  * @Date 2026/1/25
  * @Version JDK17
  */
 @Service
+@Deprecated
 @Slf4j
 public class FileManager {
 

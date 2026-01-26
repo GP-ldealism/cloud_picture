@@ -7,6 +7,9 @@ import cn.learn.gppicturebackend.exception.BusinessException;
 import cn.learn.gppicturebackend.exception.ErrorCode;
 import cn.learn.gppicturebackend.exception.ThrowUtils;
 import cn.learn.gppicturebackend.manager.FileManager;
+import cn.learn.gppicturebackend.manager.upload.FilePictureUpload;
+import cn.learn.gppicturebackend.manager.upload.PictureUploadTemplate;
+import cn.learn.gppicturebackend.manager.upload.UrlPictureUpload;
 import cn.learn.gppicturebackend.model.dto.file.UploadPictureResult;
 import cn.learn.gppicturebackend.model.dto.picture.PictureQueryRequest;
 import cn.learn.gppicturebackend.model.dto.picture.PictureReviewRequest;
@@ -49,6 +52,12 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
     @Resource
     private UserService userService;
 
+    @Resource
+    private FilePictureUpload filePictureUpload;
+
+    @Resource
+    private UrlPictureUpload urlPictureUpload;
+
     /**
      * @Param multipartFile
      * @Param pictureUploadRequest
@@ -59,7 +68,7 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
      * @Date 2026/1/25 15:34
      */
     @Override
-    public PictureVO uploadPicture(MultipartFile multipartFile, PictureUploadRequest pictureUploadRequest, User loginUser) {
+    public PictureVO uploadPicture(Object inputSource, PictureUploadRequest pictureUploadRequest, User loginUser) {
         ThrowUtils.throwIf(loginUser == null, ErrorCode.NO_AUTH_ERROR);
         // 用于判断是新增还是更新图片
         Long pictureId = null;
@@ -82,7 +91,14 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
         // 上传图片，得到信息
         // 按照用户 id 划分目录
         String uploadPathPrefix = String.format("public/%s", loginUser.getId());
-        UploadPictureResult uploadPictureResult = fileManager.uploadPicture(multipartFile, uploadPathPrefix);
+
+        // 根据inputSource区分
+        PictureUploadTemplate pictureUploadTemplate = filePictureUpload;
+        if (inputSource instanceof String) {
+            pictureUploadTemplate = urlPictureUpload;
+            log.debug("uploadPicture: pictureUploadTemplate is " + pictureUploadTemplate.toString());
+        }
+        UploadPictureResult uploadPictureResult = pictureUploadTemplate.uploadPicture(inputSource, uploadPathPrefix);
         // 构造要入库的图片信息
         Picture picture = new Picture();
         picture.setUrl(uploadPictureResult.getUrl());

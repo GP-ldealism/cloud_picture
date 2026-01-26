@@ -29,7 +29,7 @@ public interface PictureService extends IService<Picture> {
      * @Author He Guoping
      * @Date 2026/1/25 15:33
      */
-    PictureVO uploadPicture(MultipartFile multipartFile,
+    PictureVO uploadPicture(Object inputSource,
                             PictureUploadRequest pictureUploadRequest,
                             User loginUser);
 
