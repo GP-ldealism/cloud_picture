@@ -1,9 +1,6 @@
 package cn.learn.gppicturebackend.service;
 
-import cn.learn.gppicturebackend.model.dto.picture.PictureQueryRequest;
-import cn.learn.gppicturebackend.model.dto.picture.PictureReviewRequest;
-import cn.learn.gppicturebackend.model.dto.picture.PictureUploadByBatchRequest;
-import cn.learn.gppicturebackend.model.dto.picture.PictureUploadRequest;
+import cn.learn.gppicturebackend.model.dto.picture.*;
 import cn.learn.gppicturebackend.model.entity.Picture;
 import cn.learn.gppicturebackend.model.entity.User;
 import cn.learn.gppicturebackend.model.vo.PictureVO;
@@ -89,4 +86,34 @@ public interface PictureService extends IService<Picture> {
      * @Date 2026/1/26 21:44
      */
     void clearPictureFile(Picture oldPicture);
+
+    /**
+     * @Param loginUser
+     * @Param picture
+     * @Return void
+     * @Description 检验空间图片权限
+     * @Author He Guoping
+     * @Date 2026/1/26 23:45
+     */
+    void checkPictureAuth(User loginUser, Picture picture);
+
+    /**
+     * @Param pictureId
+     * @Param loginUser
+     * @Return void
+     * @Description TODO 删除图片
+     * @Author He Guoping
+     * @Date 2026/1/26 23:48
+     */
+    void deletePicture(long pictureId, User loginUser);
+
+    /**
+     * @Param pictureEditRequest
+     * @Param loginUser
+     * @Return void
+     * @Description TODO 编辑图片
+     * @Author He Guoping
+     * @Date 2026/1/26 23:54
+     */
+    void editPicture(PictureEditRequest pictureEditRequest, User loginUser);
 }
