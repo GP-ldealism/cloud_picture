@@ -70,7 +70,7 @@ public abstract class PictureUploadTemplate {
                 CIObject compressedCiObject = objectList.get(0);
                 // 5. 封装压缩后返回结果
                 log.info("uploadPicture: compressed picture is ");
-                return buildResult(originFilename, compressedCiObject);
+                return buildResult(originFilename, compressedCiObject, imageInfo);
             }
 
             // 5. 封装原返回结果
@@ -92,7 +92,9 @@ public abstract class PictureUploadTemplate {
      * @Author He Guoping
      * @Date 2026/1/26 19:40
      */
-    private UploadPictureResult buildResult(String originFilename, CIObject compressedCiObject) {
+    private UploadPictureResult buildResult(String originFilename,
+                                            CIObject compressedCiObject,
+                                            ImageInfo imageInfo) {
         UploadPictureResult uploadPictureResult = new UploadPictureResult();
         int picWidth = compressedCiObject.getWidth();
         int picHeight = compressedCiObject.getHeight();
@@ -103,6 +105,12 @@ public abstract class PictureUploadTemplate {
         uploadPictureResult.setPicScale(picScale);
         uploadPictureResult.setPicFormat(compressedCiObject.getFormat());
         uploadPictureResult.setPicSize(compressedCiObject.getSize().longValue());
+
+        // 设置主色调
+        uploadPictureResult.setPicColor(imageInfo.getAve());
+
+        // todo 设置缩略图
+
         // 设置图片为压缩后的地址
         uploadPictureResult.setUrl(cosClientConfig.getHost() + "/" + compressedCiObject.getKey());
         return uploadPictureResult;
@@ -139,6 +147,10 @@ public abstract class PictureUploadTemplate {
         uploadPictureResult.setPicFormat(imageInfo.getFormat());
         uploadPictureResult.setPicSize(FileUtil.size(file));
         uploadPictureResult.setUrl(cosClientConfig.getHost() + "/" + uploadPath);
+
+        // 主色调
+        uploadPictureResult.setPicColor(imageInfo.getAve());
+
         return uploadPictureResult;
     }
 

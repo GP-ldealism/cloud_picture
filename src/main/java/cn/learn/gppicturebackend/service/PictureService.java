@@ -1,5 +1,6 @@
 package cn.learn.gppicturebackend.service;
 
+import cn.learn.gppicturebackend.api.aliyunai.model.CreateOutPaintingTaskResponse;
 import cn.learn.gppicturebackend.model.dto.picture.*;
 import cn.learn.gppicturebackend.model.entity.Picture;
 import cn.learn.gppicturebackend.model.entity.User;
@@ -7,9 +8,9 @@ import cn.learn.gppicturebackend.model.vo.PictureVO;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
 * @author HeGuoping
@@ -116,4 +117,36 @@ public interface PictureService extends IService<Picture> {
      * @Date 2026/1/26 23:54
      */
     void editPicture(PictureEditRequest pictureEditRequest, User loginUser);
+
+    /**
+     * @Param spaceId
+     * @Param picColor
+     * @Param loginUser
+     * @Return java.util.List<cn.learn.gppicturebackend.model.vo.PictureVO>
+     * @Description TODO
+     * @Author He Guoping
+     * @Date 2026/1/27 16:52
+     */
+    List<PictureVO> searchPictureByColor(Long spaceId, String picColor, User loginUser);
+
+    /**
+     * @Param pictureEditByBatchRequest
+     * @Param loginUser 当前登录用户
+     * @Return void
+     * @Description 批量编辑操作
+     * @Author He Guoping
+     * @Date 2026/1/27 20:30
+     */
+    void editPictureByBatch(PictureEditByBatchRequest pictureEditByBatchRequest, User loginUser);
+
+    /**
+     * @Param createPictureOutPaintingTaskRequest
+     * @Param loginUser
+     * @Return cn.learn.gppicturebackend.api.aliyunai.model.CreateOutPaintingTaskResponse
+     * @Description TODO
+     * @Author He Guoping
+     * @Date 2026/1/28 23:25
+     */
+    CreateOutPaintingTaskResponse createPictureOutPaintingTask(CreatePictureOutPaintingTaskRequest createPictureOutPaintingTaskRequest,
+                                                               User loginUser);
 }
