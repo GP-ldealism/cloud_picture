@@ -78,4 +78,6 @@ public interface SpaceService extends IService<Space> {
      */
     long addSpace(SpaceAddRequest spaceAddRequest, User loginUser);
 
+    void checkSpaceAuth(User loginUser, Space space);
+
 }
