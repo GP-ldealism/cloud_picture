@@ -7,12 +7,17 @@ import cn.hutool.core.util.StrUtil;
 import cn.learn.gppicturebackend.exception.BusinessException;
 import cn.learn.gppicturebackend.exception.ErrorCode;
 import cn.learn.gppicturebackend.exception.ThrowUtils;
+//import cn.learn.gppicturebackend.manager.sharding.DynamicShardingManager;
 import cn.learn.gppicturebackend.model.dto.space.SpaceAddRequest;
 import cn.learn.gppicturebackend.model.dto.space.SpaceQueryRequest;
 import cn.learn.gppicturebackend.model.entity.User;
 import cn.learn.gppicturebackend.model.enums.SpaceLevelEnum;
+import cn.learn.gppicturebackend.model.enums.SpaceRoleEnum;
+import cn.learn.gppicturebackend.model.enums.SpaceTypeEnum;
 import cn.learn.gppicturebackend.model.vo.SpaceVO;
 import cn.learn.gppicturebackend.model.vo.UserVO;
+import cn.learn.gppicturebackend.model.entity.SpaceUser;
+import cn.learn.gppicturebackend.service.SpaceUserService;
 import cn.learn.gppicturebackend.service.UserService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -20,6 +25,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cn.learn.gppicturebackend.model.entity.Space;
 import cn.learn.gppicturebackend.mapper.SpaceMapper;
 import org.springframework.beans.BeanUtils;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import cn.learn.gpspacebackend.service.SpaceService;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -48,6 +54,13 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
     @Resource
     private TransactionTemplate transactionTemplate;
 
+    @Resource
+    private SpaceUserService spaceUserService;
+
+//    @Resource
+//    @Lazy
+//    private DynamicShardingManager dynamicShardingManager;
+
     @Override
     public void validSpace(Space space, boolean add) {
         ThrowUtils.throwIf(space == null, ErrorCode.PARAMS_ERROR);
@@ -55,6 +68,10 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
         String spaceName = space.getSpaceName();
         Integer spaceLevel = space.getSpaceLevel();
         SpaceLevelEnum spaceLevelEnum = SpaceLevelEnum.getEnumByValue(spaceLevel);
+        // 检验
+        Integer spaceType = space.getSpaceType();
+        SpaceTypeEnum spaceTypeEnum = SpaceTypeEnum.getEnumByValue(spaceType);
+
         // 要创建
         if (add) {
             if (StrUtil.isBlank(spaceName)) {
@@ -63,6 +80,9 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
             if (spaceLevel == null) {
                 throw new BusinessException(ErrorCode.PARAMS_ERROR, "空间级别不能为空");
             }
+            if (spaceType == null) {
+                throw new BusinessException(ErrorCode.PARAMS_ERROR, "空间类别不能为空");
+            }
         }
         // 修改数据时，如果要改空间级别
         if (spaceLevel != null && spaceLevelEnum == null) {
@@ -70,6 +90,9 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
         }
         if (StrUtil.isNotBlank(spaceName) && spaceName.length() > 30) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "空间名称过长");
+        }
+        if (spaceType != null && spaceTypeEnum == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "空间类别不存在");
         }
     }
 
@@ -104,11 +127,15 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
         Integer spaceLevel = spaceQueryRequest.getSpaceLevel();
         String sortField = spaceQueryRequest.getSortField();
         String sortOrder = spaceQueryRequest.getSortOrder();
+        // 补充空间类型
+        Integer spaceType = spaceQueryRequest.getSpaceType();
 
         // 拼接查询条件
         queryWrapper.eq(ObjUtil.isNotEmpty(id), "id", id);
         queryWrapper.eq(ObjUtil.isNotEmpty(userId), "userId", userId);
         queryWrapper.eq(ObjUtil.isNotEmpty(spaceLevel), "spaceLevel", spaceLevel);
+        // 空间类型
+        queryWrapper.eq(ObjUtil.isNotEmpty(spaceType), "spaceType", spaceType);
         queryWrapper.like(ObjUtil.isNotEmpty(spaceName), "spaceName", spaceName);
 
         // 排序
@@ -171,6 +198,9 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
         if (spaceAddRequest.getSpaceLevel() == null) {
             space.setSpaceLevel(SpaceLevelEnum.COMMON.getValue());
         }
+        if (space.getSpaceType() == null) {
+            space.setSpaceType(SpaceTypeEnum.PRIVATE.getValue());
+        }
         // 填充数据
         this.fillSpaceBySpaceLevel(space);
         // 数据校验
@@ -185,11 +215,27 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
         String lock = String.valueOf(userId).intern();
         synchronized (lock) {
             Long newSpaceId = transactionTemplate.execute(status -> {
-                boolean exists = this.lambdaQuery().eq(Space::getUserId, userId).exists();
-                ThrowUtils.throwIf(exists, ErrorCode.OPERATION_ERROR, "每个用户仅能有一个私有空间");
+                boolean exists = this.lambdaQuery()
+                        .eq(Space::getUserId, userId)
+                        .eq(Space::getSpaceType, spaceAddRequest.getSpaceType())
+                        .exists();
+                ThrowUtils.throwIf(exists, ErrorCode.OPERATION_ERROR, "每个用户每类空间仅能有一个空间");
                 // 写入数据库
                 boolean result = this.save(space);
                 ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
+                // 如果是团队空间，关联新增团队成员记录
+                if (SpaceTypeEnum.TEAM.getValue() == spaceAddRequest.getSpaceType()) {
+                    SpaceUser spaceUser = new SpaceUser();
+                    spaceUser.setSpaceId(space.getId());
+                    spaceUser.setUserId(userId);
+                    spaceUser.setSpaceRole(SpaceRoleEnum.ADMIN.getValue());
+                    result = spaceUserService.save(spaceUser);
+                    ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR, "创建团队成员记录失败");
+                }
+
+                // 分表(对团队空间)
+//                dynamicShardingManager.createSpacePictureTable(space);
+
                 // 返回新写入的数据 id
                 return space.getId();
             });
@@ -199,7 +245,6 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
 
 
 //
-
 //            Long userId = user.getId();
 //            Object lock = lockMap.computeIfAbsent(userId, key -> new Object());
 //            synchronized (lock) {

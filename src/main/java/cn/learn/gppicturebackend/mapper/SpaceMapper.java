@@ -2,6 +2,7 @@ package cn.learn.gppicturebackend.mapper;
 
 import cn.learn.gppicturebackend.model.entity.Space;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Select;
 
 /**
 * @author HeGuoping
@@ -11,6 +12,8 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 */
 public interface SpaceMapper extends BaseMapper<Space> {
 
+    @Select("select spaceType from space where `id` = #{userId};")
+    Integer getTeamSpaceType(Long userId);
 }
 
 

@@ -17,6 +17,7 @@ import cn.learn.gppicturebackend.service.SpaceAnalyzeService;
 import cn.learn.gppicturebackend.service.UserService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import cn.learn.gpspacebackend.service.SpaceService;
 
@@ -34,6 +35,7 @@ import java.util.stream.Collectors;
  * @Version JDK17
  */
 @Service
+@Slf4j
 public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space> implements SpaceAnalyzeService {
 
     @Resource
@@ -107,6 +109,7 @@ public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space> imp
         } else {
             // 查询指定空间
             Long spaceId = spaceUsageAnalyzeRequest.getSpaceId();
+            log.info("getSpaceUsageAnalyze: spaceId is {}", spaceId);
             ThrowUtils.throwIf(spaceId == null || spaceId <= 0, ErrorCode.PARAMS_ERROR);
             // 获取空间信息
             Space space = spaceService.getById(spaceId);

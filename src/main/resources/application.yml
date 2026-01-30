@@ -7,6 +7,33 @@ server:
       cookie:
         max-age: 259200
 spring:
+  # 空间图片分表
+  shardingsphere:
+    datasource:
+      names: gp_picture
+      gp_picture:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: jdbc:mysql://localhost:3306/gp_picture
+        username: root
+        password: 123456
+    rules:
+      sharding:
+        tables:
+          picture:
+            actual-data-nodes: gp_picture.picture  # 动态分表
+            table-strategy:
+              standard:
+                sharding-column: spaceId
+                sharding-algorithm-name: picture_sharding_algorithm  # 使用自定义分片算法
+        sharding-algorithms:
+          picture_sharding_algorithm:
+            type: CLASS_BASED
+            props:
+              strategy: standard
+              algorithmClassName: cn.learn.gppicturebackend.manager.sharding.PictureShardingAlgorithm
+    props:
+      sql-show: true
   # 文件上传 file upload
   servlet:
     multipart:
@@ -35,14 +62,17 @@ spring:
 mybatis-plus:
   # 配置
   configuration:
+    # 下划线转小驼峰
     map-underscore-to-camel-case: false
+    # 日志实现
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  # 全局配置
   global-config:
-    # 全局配置
     db-config:
       logic-delete-field: isDelete
       logic-delete-value: 1
       logic-not-delete-value: 0
+    enable-sql-runner: true
 # Knife4j配置
 knife4j:
   enable: true

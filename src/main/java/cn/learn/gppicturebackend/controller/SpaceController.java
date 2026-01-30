@@ -8,6 +8,7 @@ import cn.learn.gppicturebackend.constant.UserConstant;
 import cn.learn.gppicturebackend.exception.BusinessException;
 import cn.learn.gppicturebackend.exception.ErrorCode;
 import cn.learn.gppicturebackend.exception.ThrowUtils;
+import cn.learn.gppicturebackend.manager.auth.SpaceUserAuthManager;
 import cn.learn.gppicturebackend.model.dto.space.*;
 import cn.learn.gppicturebackend.model.entity.Space;
 import cn.learn.gppicturebackend.model.entity.User;
@@ -45,6 +46,9 @@ public class SpaceController {
 
     @Resource
     private SpaceService spaceService;
+
+    @Resource
+    private SpaceUserAuthManager spaceUserAuthManager;
 
     /**
      * @Param deleteRequest
@@ -135,9 +139,14 @@ public class SpaceController {
         // 查询数据库
         Space space = spaceService.getById(id);
         ThrowUtils.throwIf(space == null, ErrorCode.NOT_FOUND_ERROR);
+        SpaceVO spaceVO = spaceService.getSpaceVO(space, request);
+        User loginUser = userService.getLoginUser(request);
+        List<String> permissionList = spaceUserAuthManager.getPermissionList(space, loginUser);
+        spaceVO.setPermissionList(permissionList);
         // 获取封装类
-        return ResultUtils.success(spaceService.getSpaceVO(space, request));
+        return ResultUtils.success(spaceVO);
     }
+
 
     /**
      * 分页获取空间列表（仅管理员可用）

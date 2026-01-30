@@ -22,7 +22,7 @@ public class MainController {
     }
     @GetMapping("/hello")
     public BaseResponse<String> hello() {
-        int a = 5 / 0;
-        return ResultUtils.success("ok");
+//        int a = 5 / 0;
+        return ResultUtils.success("null");
     }
 }

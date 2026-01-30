@@ -7,6 +7,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.learn.gppicturebackend.constant.UserConstant;
 import cn.learn.gppicturebackend.exception.BusinessException;
 import cn.learn.gppicturebackend.exception.ErrorCode;
+import cn.learn.gppicturebackend.manager.auth.StpKit;
 import cn.learn.gppicturebackend.model.dto.user.UserQueryRequest;
 import cn.learn.gppicturebackend.model.enums.UserRoleEnum;
 import cn.learn.gppicturebackend.model.vo.LoginUserVO;
@@ -119,6 +120,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         }
         // 4. 保存用户登录态
         request.getSession().setAttribute(UserConstant.USER_LOGIN_STATE, user);
+
+        // 保存登录态到Sa-token
+        StpKit.SPACE.login(user.getId());
+        StpKit.SPACE.getSession().set(UserConstant.USER_LOGIN_STATE, user);
         return this.getLoginUserVO(user);
     }
     /**
